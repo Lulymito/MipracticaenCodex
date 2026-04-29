@@ -1,57 +1,99 @@
-# Actividad de GitHub Classroom: Propuesta de Práctica Temática Pequeña
+# Pico W Keypad-to-LED Controller
 
-## Descripción general
-En esta actividad diseñarás una **propuesta de proyecto pequeño** usando uno de estos lenguajes: ARM64 Assembly, C, Python o Bash. La prioridad es construir una base sólida de documentación, planeación y estructura del repositorio antes de desarrollar código.
+Firmware and documentation for a **Raspberry Pi Pico W** project where a **4x4 matrix keypad** controls **12 LEDs**.
 
-## Objetivo de aprendizaje
-Al finalizar esta actividad, serás capaz de:
-- Definir una necesidad concreta y convertirla en una propuesta técnica viable.
-- Justificar la elección de un lenguaje según el problema a resolver.
-- Documentar alcance, limitaciones, pruebas y criterios de éxito.
-- Organizar un repositorio limpio y entendible para trabajo académico.
+> This repository was reorganized for clarity and reproducibility. The core control logic was preserved.
 
-## Lenguajes permitidos
-- ARM64 Assembly
-- C
-- Python
-- Bash
+## Project Overview
 
-## Reglas para mantener el proyecto pequeño
-- Enfócate en una sola necesidad puntual.
-- Limita las funciones del prototipo a lo mínimo viable.
-- Evita frameworks, bases de datos, nube, contenedores y dependencias complejas.
-- No uses APIs externas ni servicios pagados.
-- Si eliges ARM64 Assembly, diseña un programa muy pequeño.
+The program scans a 4x4 keypad and maps each pressed key to one or more LEDs:
 
-## Entregables esperados
-1. `docs/propuesta.md` completo.
-2. `docs/caso_de_uso.md` completo.
-3. `docs/estructura_repositorio.md` revisado y adaptado si aplica.
-4. `docs/plan_de_pruebas.md` con casos mínimos definidos.
-5. `tests/test_plan.md` con checklist completo.
-6. (Opcional) Prototipo mínimo funcional en `src/`.
+- Numeric keys `1..8`: turn on one blue LED each.
+- Key `9`: turn on all blue LEDs (`1..8`).
+- Key `0`: turn off all blue LEDs (`1..8`).
+- Keys `A..D`: turn on one red LED each.
+- Key `*`: turn on all red LEDs (`A..D`).
+- Key `#`: turn off all red LEDs (`A..D`).
 
-## Instrucciones para el estudiante
-1. Lee todos los archivos de `docs/` antes de programar.
-2. Elige un tema pequeño y viable.
-3. Llena primero la documentación de propuesta y caso de uso.
-4. Define cómo se ejecutará tu proyecto desde `scripts/run.sh`.
-5. Si decides implementar prototipo, mantén funciones pequeñas y claras.
-6. Registra pruebas manuales y resultados.
+## Repository Structure
 
-## Ejemplos de posibles temas
-- “Mini Toolkit en ARM64”
-- “Asistente de Estudio en Terminal”
-- “Reporteador de Información del Sistema”
-- “Organizador de Archivos”
-- “Juego de Aprendizaje en Línea de Comandos”
+```text
+.
+├── CMakeLists.txt
+├── include/
+│   └── README.md
+├── src/
+│   └── main.cpp
+├── docs/
+│   ├── architecture.md
+│   └── wiring.md
+└── README.md
+```
 
-## Criterios generales de evaluación
-- Claridad del problema y justificación técnica.
-- Coherencia entre alcance, caso de uso y pruebas.
-- Organización del repositorio y calidad de la documentación.
-- Viabilidad del proyecto para completarse en tiempo corto.
-- (Opcional) Funcionamiento básico del prototipo.
+## Features
 
-## Nota importante
-Primero documenta y justifica tu idea. Después, de forma opcional, implementa un prototipo pequeño. Esta actividad evalúa principalmente planeación y estructura, no volumen de código.
+- Clear one-key-to-action LED behavior.
+- Deterministic GPIO mapping for keypad rows/columns and LEDs.
+- Compatible wiring guide for **Wokwi simulation** and **real hardware**.
+- Documentation-first structure for maintenance and extension.
+
+## Hardware Components
+
+Derived from `diagram.json` (Wokwi):
+
+- 1x Raspberry Pi Pico / Pico W
+- 1x 4x4 membrane keypad
+- 12x LEDs (8 blue + 4 red)
+- 12x resistors, 220Ω (LED current limiting)
+- 4x resistors, 1kΩ (keypad row pull-up network to 3V3)
+- Jumper wires
+
+## GPIO Summary
+
+See full mapping in [`docs/wiring.md`](docs/wiring.md).
+
+- Keypad columns: `GP19, GP18, GP17, GP16`
+- Keypad rows: `GP26, GP22, GP21, GP20`
+- LEDs: `GP11, GP10, GP9, GP8, GP7, GP6, GP5, GP4, GP3, GP2, GP28, GP27`
+
+## Build / Flash
+
+## Option A: Wokwi (fastest)
+
+1. Create a new Pico/Pico W project in Wokwi.
+2. Copy `src/main.cpp` logic into your Wokwi sketch (or adapt to your existing project file).
+3. Recreate wiring from [`docs/wiring.md`](docs/wiring.md) or import your `diagram.json`.
+4. Start simulation and press keypad keys to validate behavior.
+
+## Option B: Real hardware (Pico W)
+
+Because the provided source uses `Keypad.h` with `setup()`/`loop()`, it follows an **Arduino-style runtime**. Use the Pico W Arduino core workflow:
+
+1. Install Arduino IDE 2.x.
+2. Install "Raspberry Pi Pico/RP2040" board package.
+3. Select board: **Raspberry Pi Pico W**.
+4. Copy `src/main.cpp` into your sketch.
+5. Wire exactly as shown in [`docs/wiring.md`](docs/wiring.md).
+6. Upload and test with keypad input.
+
+> If you prefer pure Pico SDK (`pico/stdlib`), keep logic identical and port only framework glue.
+
+## Wi-Fi Notes
+
+This project does **not** use Wi-Fi currently. No credentials are required.
+
+If Wi-Fi is added later:
+
+- Store credentials in a separate ignored config file.
+- Never hardcode SSID/password in source control.
+- Provide placeholders in examples (e.g., `WIFI_SSID`, `WIFI_PASS`).
+
+## Behavior Preservation
+
+- LED/key mapping arrays and switch-case actions were preserved.
+- No functional changes were introduced to key handling behavior.
+
+## Assumptions
+
+- The supplied wiring and code are the source of truth.
+- `diagram.json` references `wokwi-pi-pico`; documentation targets Pico W as requested (pinout-compatible for used GPIOs).
